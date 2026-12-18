@@ -113,7 +113,7 @@ Every contribution counts: code, docs, bug reports, translations, design, or jus
 2. Run `docker compose up -d`; edit `web/index.html`, refresh the browser — that's the whole dev loop
 3. Open a PR with a short description (screenshots love ❤️)
 
-See **[CONTRIBUTING.md](CONTRIBUTING.md)** for details. All contributors get listed below.
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for details.
 
 ## 🙏 Credits
 
