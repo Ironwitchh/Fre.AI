@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreAI — Studio AI Lokal</title>
+<style>
+  :root{--bg:#0d0f14;--card:#161a22;--line:#262c38;--txt:#e8ecf3;--mut:#8a93a6;--acc:#7c5cff;--acc2:#22d3ee}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;font-size:22px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+  .status{margin-left:auto;font-size:13px;color:var(--mut)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-right:6px}.dot.on{background:#30a46c}
+  nav{display:flex;gap:6px;padding:12px 20px;flex-wrap:wrap}
+  nav button{background:var(--card);color:var(--mut);border:1px solid var(--line);padding:9px 16px;border-radius:10px;cursor:pointer;font-size:14px}
+  nav button.active{color:#fff;border-color:var(--acc);background:#211b3d}
+  main{max-width:900px;margin:0 auto;padding:8px 20px 40px}
+  section{display:none}section.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--mut);margin:10px 0 6px}
+  textarea,input,select{width:100%;background:#0f1218;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .go{margin-top:12px;background:linear-gradient(90deg,var(--acc),#5b3fe0);color:#fff;border:0;padding:11px 18px;border-radius:10px;font-weight:600;cursor:pointer}
+  .go:disabled{opacity:.5;cursor:wait}
+  .out img,.out video{max-width:100%;border-radius:10px;margin-top:10px}.out audio{width:100%;margin-top:10px}
+  .err{color:#ff8a8a;font-size:14px;margin-top:8px;white-space:pre-wrap}
+  #chatlog{min-height:260px;max-height:55vh;overflow:auto}
+  .msg{padding:10px 12px;border-radius:10px;margin:8px 0;white-space:pre-wrap;line-height:1.5}
+  .msg.u{background:#211b3d;margin-left:15%}.msg.a{background:#0f1218;border:1px solid var(--line);margin-right:15%}
+  .hint{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">FreAI</div><span class="hint">studio AI lokal &amp; gratis</span>
+  <div class="status"><span class="dot" id="dot"></span><span id="stxt">memeriksa mesin…</span></div>
+</header>
+<nav>
+  <button data-t="chat" class="active">💬 Chat</button>
+  <button data-t="img">🖼️ Gambar</button>
+  <button data-t="vid">🎬 Video</button>
+  <button data-t="aud">🔊 Audio</button>
+  <button data-t="set">⚙️ API</button>
+</nav>
+<main>
+  <section id="chat" class="active">
+    <div class="card"><div id="chatlog"></div>
+      <label>Model</label><select class="model" data-kind="chat"></select>
+      <textarea id="chatin" placeholder="Tanya apa saja… (Enter kirim, Shift+Enter baris baru)"></textarea>
+      <button class="go" id="chatgo">Kirim</button><div class="err" id="chaterr"></div>
+    </div>
+  </section>
+
+  <section id="img">
+    <div class="card">
+      <label>Prompt gambar</label><textarea id="imgp" placeholder="kucing oranye memakai helm proyek, gaya ilustrasi flat"></textarea>
+      <div class="row"><div><label>Model</label><select class="model" data-kind="img"></select></div>
+        <div><label>Ukuran</label><select id="imgs"><option>512x512</option><option>768x768</option><option>1024x1024</option><option>576x1024</option><option>1024x576</option></select></div></div>
+      <button class="go" id="imggo">Buat Gambar</button><div class="err" id="imgerr"></div><div class="out" id="imgout"></div>
+    </div>
+  </section>
+
+  <section id="vid">
+    <div class="card">
+      <label>Prompt video</label><textarea id="vidp" placeholder="ombak pantai saat matahari terbenam, kamera bergerak pelan"></textarea>
+      <div class="row"><div><label>Model</label><select class="model" data-kind="vid"></select></div>
+        <div><label>Ukuran</label><select id="vids"><option value="512x512">512x512</option><option value="768x512">768x512</option><option value="512x768">512x768 (vertikal)</option></select></div></div>
+      <p class="hint">Video butuh GPU dan model video (mis. LTX-2) yang sudah terpasang. Bisa makan beberapa menit.</p>
+      <button class="go" id="vidgo">Buat Video</button><div class="err" id="viderr"></div><div class="out" id="vidout"></div>
+    </div>
+  </section>
+
+  <section id="aud">
+    <div class="card">
+      <label>Teks yang dibacakan</label><textarea id="audp" placeholder="Halo, selamat datang di FreAI."></textarea>
+      <div class="row"><div><label>Model suara</label><select class="model" data-kind="aud"></select></div>
+        <div><label>Suara (opsional)</label><input id="audv" placeholder="kosongkan untuk default"></div></div>
+      <button class="go" id="audgo">Buat Audio</button><div class="err" id="auderr"></div><div class="out" id="audout"></div>
+    </div>
+  </section>
+
+  <section id="set">
+    <div class="card">
+      <label>Penyedia AI</label>
+      <select id="prov">
+        <option value="local">FreAI Lokal (gratis, offline)</option>
+        <option value="openai">OpenAI</option>
+        <option value="openrouter">OpenRouter (ratusan model: Claude, Gemini, Llama…)</option>
+        <option value="anthropic">Anthropic Claude</option>
+        <option value="groq">Groq</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="custom">Lainnya (OpenAI-compatible)</option>
+      </select>
+      <label>Base URL</label><input id="pbase">
+      <label>API Key</label><input id="pkey" type="password" placeholder="sk-…">
+      <p class="hint">Key disimpan hanya di browser ini (localStorage), tidak dikirim ke mana pun selain penyedia yang dipilih. Fitur yang tidak didukung penyedia (mis. video) otomatis tetap pakai mesin lokal.</p>
+      <button class="go" id="psave">Simpan &amp; Muat Model</button><div class="err" id="perr"></div>
+    </div>
+  </section>
+</main>
+<script>
+const LOCAL = '/api/v1';
+const $ = id => document.getElementById(id);
+const PROVIDERS = {
+  local:{base:LOCAL, img:1, aud:1},
+  openai:{base:'https://api.openai.com/v1', img:1, aud:1},
+  openrouter:{base:'https://openrouter.ai/api/v1'},
+  anthropic:{base:'https://api.anthropic.com/v1'},
+  groq:{base:'https://api.groq.com/openai/v1'},
+  deepseek:{base:'https://api.deepseek.com/v1'},
+  custom:{base:''},
+};
+let cfg = {prov:'local', base:LOCAL, key:''};
+try{ cfg = {...cfg, ...JSON.parse(localStorage.freai || '{}')}; }catch{}
+// Penyedia untuk tiap fitur: chat selalu ikut pilihan; gambar/audio hanya jika didukung; video selalu lokal.
+const target = kind => {
+  const p = PROVIDERS[cfg.prov] || {};
+  if(kind === 'chat' || (p[kind] && kind !== 'vid') || (cfg.prov === 'custom' && kind !== 'vid')) return cfg;
+  return {prov:'local', base:LOCAL, key:''};
+};
+function headers(t){
+  const h = {'Content-Type':'application/json'};
+  if(t.key){
+    if(t.prov === 'anthropic'){ h['x-api-key'] = t.key; h['anthropic-version'] = '2023-06-01'; h['anthropic-dangerous-direct-browser-access'] = 'true'; }
+    else h['Authorization'] = 'Bearer ' + t.key;
+  }
+  return h;
+}
+$('prov').value = cfg.prov; $('pbase').value = cfg.base; $('pkey').value = cfg.key;
+$('prov').onchange = () => { $('pbase').value = PROVIDERS[$('prov').value].base; };
+$('psave').onclick = () => {
+  cfg = {prov:$('prov').value, base:$('pbase').value.replace(/\/+$/,''), key:$('pkey').value.trim()};
+  try{ localStorage.freai = JSON.stringify(cfg); }catch{}
+  $('perr').textContent = ''; loadModels();
+};
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button,section').forEach(e => e.classList.remove('active'));
+  b.classList.add('active'); $(b.dataset.t).classList.add('active');
+});
+
+// Tebak jenis model dari namanya; daftar lengkap tetap muncul di semua menu.
+const guess = {
+  img: /(stable|sd|flux|diffus|dream|image|sdxl)/i,
+  vid: /(ltx|wan|video|cogvideo|hunyuan)/i,
+  aud: /(tts|piper|kokoro|bark|voice|speech|coqui)/i,
+};
+async function listModels(t){
+  const r = await fetch(t.base + '/models', {headers:headers(t)});
+  if(!r.ok) throw new Error(`${r.status}: ${await r.text()}`);
+  return (await r.json()).data.map(m => m.id);
+}
+async function loadModels(){
+  let local = [], remote = null;
+  try{ local = await listModels({prov:'local', base:LOCAL}); }catch{}
+  if(cfg.prov !== 'local'){
+    try{ remote = await listModels(cfg); }catch(e){ $('perr').textContent = 'Gagal memuat model penyedia: ' + e.message; }
+  }
+  const on = local.length || remote;
+  $('dot').classList.toggle('on', !!on);
+  $('stxt').textContent = cfg.prov === 'local'
+    ? (local.length ? `mesin lokal aktif · ${local.length} model` : 'mesin belum siap — tunggu / cek docker')
+    : `${cfg.prov} · ${remote ? remote.length : 0} model` + (local.length ? ' + lokal' : '');
+  if(!on){ setTimeout(loadModels, 5000); return; }
+  {
+    document.querySelectorAll('select.model').forEach(sel => {
+      const k = sel.dataset.kind, re = guess[k];
+      const ids = target(k).prov === 'local' ? local : (remote || []);
+      const pref = re ? ids.filter(i => re.test(i)) : ids.filter(i => !Object.values(guess).some(g => g.test(i)));
+      const rest = ids.filter(i => !pref.includes(i));
+      sel.innerHTML = [...pref, ...rest].map(i => `<option>${i}</option>`).join('');
+    });
+  }
+}
+loadModels();
+
+function busy(btn, on){ btn.disabled = on; btn.dataset.l ??= btn.textContent; btn.textContent = on ? 'Memproses…' : btn.dataset.l; }
+async function call(path, body, kind){
+  const t = target(kind);
+  // /video adalah endpoint LocalAI di luar /v1
+  const url = path === '/video' ? '/api/video' : t.base + path.replace(/^\/v1/, '');
+  const r = await fetch(url, {method:'POST', headers:headers(t), body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(`${r.status}: ${await r.text()}`);
+  return r;
+}
+const model = sec => document.querySelector(`#${sec} select.model`).value;
+
+// ---- Chat (streaming) ----
+const history = [];
+function addMsg(role, text){ const d = document.createElement('div'); d.className = 'msg ' + (role === 'user' ? 'u' : 'a'); d.textContent = text; $('chatlog').append(d); $('chatlog').scrollTop = 1e9; return d; }
+async function sendChat(){
+  const q = $('chatin').value.trim(); if(!q) return;
+  $('chatin').value = ''; $('chaterr').textContent = '';
+  history.push({role:'user', content:q}); addMsg('user', q);
+  const box = addMsg('assistant', '…'); busy($('chatgo'), true);
+  try{
+    const r = await call('/v1/chat/completions', {model:model('chat'), messages:history, stream:true}, 'chat');
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', ans = '';
+    for(;;){
+      const {done, value} = await rd.read(); if(done) break;
+      buf += dec.decode(value, {stream:true});
+      const lines = buf.split('\n'); buf = lines.pop();
+      for(const l of lines){
+        if(!l.startsWith('data:')) continue; const d = l.slice(5).trim(); if(d === '[DONE]') continue;
+        try{ ans += JSON.parse(d).choices[0].delta.content || ''; box.textContent = ans; $('chatlog').scrollTop = 1e9; }catch{}
+      }
+    }
+    history.push({role:'assistant', content:ans});
+  }catch(e){ box.remove(); history.pop(); $('chaterr').textContent = e.message; }
+  busy($('chatgo'), false);
+}
+$('chatgo').onclick = sendChat;
+$('chatin').onkeydown = e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); } };
+
+// ---- Gambar ----
+$('imggo').onclick = async () => {
+  const b = $('imggo'); $('imgerr').textContent = ''; busy(b, true);
+  try{
+    const j = await (await call('/v1/images/generations', {model:model('img'), prompt:$('imgp').value, size:$('imgs').value, response_format:'b64_json'}, 'img')).json();
+    const d = j.data[0], src = d.b64_json ? 'data:image/png;base64,' + d.b64_json : d.url;
+    $('imgout').innerHTML = `<img src="${src}"><br><a class="hint" href="${src}" download="freai.png">⬇ unduh</a>`;
+  }catch(e){ $('imgerr').textContent = e.message; }
+  busy(b, false);
+};
+
+// ---- Video ----
+$('vidgo').onclick = async () => {
+  const b = $('vidgo'); $('viderr').textContent = ''; busy(b, true);
+  try{
+    const [w, h] = $('vids').value.split('x').map(Number);
+    const j = await (await call('/video', {model:model('vid'), prompt:$('vidp').value, width:w, height:h, response_format:'b64_json'}, 'vid')).json();
+    const d = (j.data || [])[0] || {}, src = d.b64_json ? 'data:video/mp4;base64,' + d.b64_json : (d.url || j.url);
+    $('vidout').innerHTML = `<video src="${src}" controls autoplay loop></video><br><a class="hint" href="${src}" download="freai.mp4">⬇ unduh</a>`;
+  }catch(e){ $('viderr').textContent = e.message; }
+  busy(b, false);
+};
+
+// ---- Audio (TTS) ----
+$('audgo').onclick = async () => {
+  const b = $('audgo'); $('auderr').textContent = ''; busy(b, true);
+  try{
+    const body = {model:model('aud'), input:$('audp').value}; if($('audv').value) body.voice = $('audv').value;
+    const url = URL.createObjectURL(await (await call('/v1/audio/speech', body, 'aud')).blob());
+    $('audout').innerHTML = `<audio src="${url}" controls autoplay></audio><br><a class="hint" href="${url}" download="freai.wav">⬇ unduh</a>`;
+  }catch(e){ $('auderr').textContent = e.message; }
+  busy(b, false);
+};
+</script>
+</body>
+</html>
