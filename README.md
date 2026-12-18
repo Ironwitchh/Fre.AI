@@ -1,18 +1,18 @@
 # FreAI
 
-**Studio AI lokal & gratis** — buat gambar, video, audio, dan tanya jawab dengan AI dalam satu aplikasi. Semua jalan di komputer sendiri: offline, tanpa langganan, data tidak keluar.
+**A free, local AI studio** — generate images, video, audio, and chat with AI in one app. Everything runs on your own computer: offline, no subscription, your data never leaves your machine. Prefer cloud models? Plug in a paid API key instead.
 
-| Tab | Fungsi |
+| Tab | What it does |
 |---|---|
-| 💬 Chat | Tanya jawab dengan LLM lokal (streaming) |
-| 🖼️ Gambar | Teks → gambar (Stable Diffusion, Flux, dll.) |
-| 🎬 Video | Teks → video (LTX-2, Wan, dll. — butuh GPU) |
-| 🔊 Audio | Teks → suara (Piper, Kokoro, dll.) |
-| ⚙️ API | Pakai API berbayar: OpenAI, OpenRouter, Claude, Groq, DeepSeek, atau API OpenAI-compatible lain |
+| 💬 Chat | Q&A with a local LLM (streaming) |
+| 🖼️ Image | Text → image (Stable Diffusion, Flux, etc.) |
+| 🎬 Video | Text → video (LTX-2, Wan, etc. — needs a GPU) |
+| 🔊 Audio | Text → speech (Piper, Kokoro, etc.) |
+| ⚙️ API | Use a paid API: OpenAI, OpenRouter, Anthropic Claude, Groq, DeepSeek, or any OpenAI-compatible endpoint |
 
-## Cara pakai
+## Quick start
 
-Syarat: [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 git clone https://github.com/Ironwitchh/Fre.AI.git
@@ -20,10 +20,10 @@ cd Fre.AI
 docker compose up -d
 ```
 
-Buka **http://localhost:8080**. Saat pertama dijalankan, mesin mengunduh model awal (beberapa GB), jadi tunggu sampai titik status berubah hijau.
+Open **http://localhost:8080**. On first launch the engine downloads its starter models (several GB), so wait until the status dot turns green.
 
-### Punya GPU NVIDIA?
-Di `docker-compose.yml`, ganti image ke `localai/localai:latest-aio-gpu-nvidia-cuda-12` dan tambahkan:
+### Have an NVIDIA GPU?
+In `docker-compose.yml`, change the image to `localai/localai:latest-aio-gpu-nvidia-cuda-12` and add:
 ```yaml
     deploy:
       resources:
@@ -31,21 +31,24 @@ Di `docker-compose.yml`, ganti image ke `localai/localai:latest-aio-gpu-nvidia-c
           devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
 ```
 
-### Tambah model
-Buka galeri mesin di `http://localhost:8080/api/browse` atau taruh file model di folder `models/`. Model baru otomatis muncul di menu pilihan aplikasi.
+### Adding models
+Open the engine's model gallery at `http://localhost:8080/api/browse`, or drop model files into the `models/` folder. New models appear automatically in the app's model menus.
 
-## Struktur
+### Using a paid API
+Open the **⚙️ API** tab, pick a provider, paste your API key, and click **Save & Load Models**. Chat switches to that provider; image and audio switch too when the provider supports them (e.g. OpenAI), otherwise they stay local. Video always runs locally. Your key is stored only in your browser (localStorage) and is sent only to the provider you chose.
+
+## Project structure
 
 ```
-docker-compose.yml   mesin AI + aplikasi
-nginx.conf           server tampilan, meneruskan /api ke mesin
-web/index.html       seluruh tampilan FreAI (satu file)
+docker-compose.yml   AI engine + app
+nginx.conf           serves the UI and forwards /api to the engine
+web/index.html       the entire FreAI interface (single file)
 ```
 
-## Kredit
+## Credits
 
-Mesin AI FreAI memakai **[LocalAI](https://github.com/mudler/LocalAI)** (MIT) oleh Ettore Di Giacinto dan kontributor, yang menjalankan llama.cpp, stable-diffusion.cpp, diffusers, Piper, dan backend lain. Setiap model yang diunduh punya lisensinya sendiri — cek sebelum dipakai untuk komersial.
+FreAI's engine is **[LocalAI](https://github.com/mudler/LocalAI)** (MIT) by Ettore Di Giacinto and contributors, which runs llama.cpp, stable-diffusion.cpp, diffusers, Piper, and other backends. Every model you download has its own license — check it before commercial use.
 
-## Lisensi
+## License
 
 MIT © 2026 Roni Setiyawan
