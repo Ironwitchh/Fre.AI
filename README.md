@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/banner.svg" alt="FreAI" width="100%">
+
 # ✨ FreAI
 
 ### Your own AI studio. Free. Private. On your machine.
