@@ -1,7 +1,7 @@
-# FreAI — satu perintah: docker compose up -d
+# FreAI — one command: docker compose up -d
 services:
   engine:
-    # Ganti tag ke latest-gpu-nvidia-cuda-12 kalau punya GPU NVIDIA
+    # Switch to latest-aio-gpu-nvidia-cuda-12 if you have an NVIDIA GPU
     image: localai/localai:latest-aio-cpu
     container_name: freai-engine
     volumes:

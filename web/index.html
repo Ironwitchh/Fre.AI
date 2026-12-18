@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FreAI — Studio AI Lokal</title>
+<title>FreAI — Local AI Studio</title>
 <style>
   :root{--bg:#0d0f14;--card:#161a22;--line:#262c38;--txt:#e8ecf3;--mut:#8a93a6;--acc:#7c5cff;--acc2:#22d3ee}
   *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
@@ -32,12 +32,12 @@
 </head>
 <body>
 <header>
-  <div class="logo">FreAI</div><span class="hint">studio AI lokal &amp; gratis</span>
-  <div class="status"><span class="dot" id="dot"></span><span id="stxt">memeriksa mesin…</span></div>
+  <div class="logo">FreAI</div><span class="hint">free &amp; local AI studio</span>
+  <div class="status"><span class="dot" id="dot"></span><span id="stxt">checking engine…</span></div>
 </header>
 <nav>
   <button data-t="chat" class="active">💬 Chat</button>
-  <button data-t="img">🖼️ Gambar</button>
+  <button data-t="img">🖼️ Image</button>
   <button data-t="vid">🎬 Video</button>
   <button data-t="aud">🔊 Audio</button>
   <button data-t="set">⚙️ API</button>
@@ -46,55 +46,55 @@
   <section id="chat" class="active">
     <div class="card"><div id="chatlog"></div>
       <label>Model</label><select class="model" data-kind="chat"></select>
-      <textarea id="chatin" placeholder="Tanya apa saja… (Enter kirim, Shift+Enter baris baru)"></textarea>
-      <button class="go" id="chatgo">Kirim</button><div class="err" id="chaterr"></div>
+      <textarea id="chatin" placeholder="Ask anything… (Enter to send, Shift+Enter for new line)"></textarea>
+      <button class="go" id="chatgo">Send</button><div class="err" id="chaterr"></div>
     </div>
   </section>
 
   <section id="img">
     <div class="card">
-      <label>Prompt gambar</label><textarea id="imgp" placeholder="kucing oranye memakai helm proyek, gaya ilustrasi flat"></textarea>
+      <label>Image prompt</label><textarea id="imgp" placeholder="an orange cat wearing a hard hat, flat illustration style"></textarea>
       <div class="row"><div><label>Model</label><select class="model" data-kind="img"></select></div>
-        <div><label>Ukuran</label><select id="imgs"><option>512x512</option><option>768x768</option><option>1024x1024</option><option>576x1024</option><option>1024x576</option></select></div></div>
-      <button class="go" id="imggo">Buat Gambar</button><div class="err" id="imgerr"></div><div class="out" id="imgout"></div>
+        <div><label>Size</label><select id="imgs"><option>512x512</option><option>768x768</option><option>1024x1024</option><option>576x1024</option><option>1024x576</option></select></div></div>
+      <button class="go" id="imggo">Generate Image</button><div class="err" id="imgerr"></div><div class="out" id="imgout"></div>
     </div>
   </section>
 
   <section id="vid">
     <div class="card">
-      <label>Prompt video</label><textarea id="vidp" placeholder="ombak pantai saat matahari terbenam, kamera bergerak pelan"></textarea>
+      <label>Video prompt</label><textarea id="vidp" placeholder="ocean waves at sunset, slow camera pan"></textarea>
       <div class="row"><div><label>Model</label><select class="model" data-kind="vid"></select></div>
-        <div><label>Ukuran</label><select id="vids"><option value="512x512">512x512</option><option value="768x512">768x512</option><option value="512x768">512x768 (vertikal)</option></select></div></div>
-      <p class="hint">Video butuh GPU dan model video (mis. LTX-2) yang sudah terpasang. Bisa makan beberapa menit.</p>
-      <button class="go" id="vidgo">Buat Video</button><div class="err" id="viderr"></div><div class="out" id="vidout"></div>
+        <div><label>Size</label><select id="vids"><option value="512x512">512x512</option><option value="768x512">768x512</option><option value="512x768">512x768 (vertical)</option></select></div></div>
+      <p class="hint">Video needs a GPU and an installed video model (e.g. LTX-2). It can take several minutes.</p>
+      <button class="go" id="vidgo">Generate Video</button><div class="err" id="viderr"></div><div class="out" id="vidout"></div>
     </div>
   </section>
 
   <section id="aud">
     <div class="card">
-      <label>Teks yang dibacakan</label><textarea id="audp" placeholder="Halo, selamat datang di FreAI."></textarea>
-      <div class="row"><div><label>Model suara</label><select class="model" data-kind="aud"></select></div>
-        <div><label>Suara (opsional)</label><input id="audv" placeholder="kosongkan untuk default"></div></div>
-      <button class="go" id="audgo">Buat Audio</button><div class="err" id="auderr"></div><div class="out" id="audout"></div>
+      <label>Text to speak</label><textarea id="audp" placeholder="Hello, welcome to FreAI."></textarea>
+      <div class="row"><div><label>Voice model</label><select class="model" data-kind="aud"></select></div>
+        <div><label>Voice (optional)</label><input id="audv" placeholder="leave empty for default"></div></div>
+      <button class="go" id="audgo">Generate Audio</button><div class="err" id="auderr"></div><div class="out" id="audout"></div>
     </div>
   </section>
 
   <section id="set">
     <div class="card">
-      <label>Penyedia AI</label>
+      <label>AI provider</label>
       <select id="prov">
-        <option value="local">FreAI Lokal (gratis, offline)</option>
+        <option value="local">FreAI Local (free, offline)</option>
         <option value="openai">OpenAI</option>
-        <option value="openrouter">OpenRouter (ratusan model: Claude, Gemini, Llama…)</option>
+        <option value="openrouter">OpenRouter (hundreds of models: Claude, Gemini, Llama…)</option>
         <option value="anthropic">Anthropic Claude</option>
         <option value="groq">Groq</option>
         <option value="deepseek">DeepSeek</option>
-        <option value="custom">Lainnya (OpenAI-compatible)</option>
+        <option value="custom">Other (OpenAI-compatible)</option>
       </select>
       <label>Base URL</label><input id="pbase">
       <label>API Key</label><input id="pkey" type="password" placeholder="sk-…">
-      <p class="hint">Key disimpan hanya di browser ini (localStorage), tidak dikirim ke mana pun selain penyedia yang dipilih. Fitur yang tidak didukung penyedia (mis. video) otomatis tetap pakai mesin lokal.</p>
-      <button class="go" id="psave">Simpan &amp; Muat Model</button><div class="err" id="perr"></div>
+      <p class="hint">Your key is stored only in this browser (localStorage) and is sent nowhere except the provider you chose. Features the provider doesn't support (e.g. video) automatically stay on the local engine.</p>
+      <button class="go" id="psave">Save &amp; Load Models</button><div class="err" id="perr"></div>
     </div>
   </section>
 </main>
@@ -112,7 +112,7 @@ const PROVIDERS = {
 };
 let cfg = {prov:'local', base:LOCAL, key:''};
 try{ cfg = {...cfg, ...JSON.parse(localStorage.freai || '{}')}; }catch{}
-// Penyedia untuk tiap fitur: chat selalu ikut pilihan; gambar/audio hanya jika didukung; video selalu lokal.
+// Provider per feature: chat always follows the choice; image/audio only if supported; video always local.
 const target = kind => {
   const p = PROVIDERS[cfg.prov] || {};
   if(kind === 'chat' || (p[kind] && kind !== 'vid') || (cfg.prov === 'custom' && kind !== 'vid')) return cfg;
@@ -138,7 +138,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   b.classList.add('active'); $(b.dataset.t).classList.add('active');
 });
 
-// Tebak jenis model dari namanya; daftar lengkap tetap muncul di semua menu.
+// Guess model type from its name; the full list still appears in every menu.
 const guess = {
   img: /(stable|sd|flux|diffus|dream|image|sdxl)/i,
   vid: /(ltx|wan|video|cogvideo|hunyuan)/i,
@@ -153,13 +153,13 @@ async function loadModels(){
   let local = [], remote = null;
   try{ local = await listModels({prov:'local', base:LOCAL}); }catch{}
   if(cfg.prov !== 'local'){
-    try{ remote = await listModels(cfg); }catch(e){ $('perr').textContent = 'Gagal memuat model penyedia: ' + e.message; }
+    try{ remote = await listModels(cfg); }catch(e){ $('perr').textContent = 'Failed to load provider models: ' + e.message; }
   }
   const on = local.length || remote;
   $('dot').classList.toggle('on', !!on);
   $('stxt').textContent = cfg.prov === 'local'
-    ? (local.length ? `mesin lokal aktif · ${local.length} model` : 'mesin belum siap — tunggu / cek docker')
-    : `${cfg.prov} · ${remote ? remote.length : 0} model` + (local.length ? ' + lokal' : '');
+    ? (local.length ? `local engine online · ${local.length} models` : 'engine not ready — wait / check Docker')
+    : `${cfg.prov} · ${remote ? remote.length : 0} models` + (local.length ? ' + local' : '');
   if(!on){ setTimeout(loadModels, 5000); return; }
   {
     document.querySelectorAll('select.model').forEach(sel => {
@@ -173,16 +173,16 @@ async function loadModels(){
 }
 loadModels();
 
-function busy(btn, on){ btn.disabled = on; btn.dataset.l ??= btn.textContent; btn.textContent = on ? 'Memproses…' : btn.dataset.l; }
+function busy(btn, on){ btn.disabled = on; btn.dataset.l ??= btn.textContent; btn.textContent = on ? 'Working…' : btn.dataset.l; }
 async function call(path, body, kind){
   const t = target(kind);
-  // /video adalah endpoint LocalAI di luar /v1
+  // /video is a LocalAI endpoint outside /v1
   const url = path === '/video' ? '/api/video' : t.base + path.replace(/^\/v1/, '');
   const r = await fetch(url, {method:'POST', headers:headers(t), body:JSON.stringify(body)});
   if(!r.ok) throw new Error(`${r.status}: ${await r.text()}`);
   return r;
 }
-const model = sec => document.querySelector(`#${sec} select.model`).value;
+const model = sec => document.querySelector(`#${sec} select.models`).value;
 
 // ---- Chat (streaming) ----
 const history = [];
@@ -211,13 +211,13 @@ async function sendChat(){
 $('chatgo').onclick = sendChat;
 $('chatin').onkeydown = e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); } };
 
-// ---- Gambar ----
+// ---- Image ----
 $('imggo').onclick = async () => {
   const b = $('imggo'); $('imgerr').textContent = ''; busy(b, true);
   try{
     const j = await (await call('/v1/images/generations', {model:model('img'), prompt:$('imgp').value, size:$('imgs').value, response_format:'b64_json'}, 'img')).json();
     const d = j.data[0], src = d.b64_json ? 'data:image/png;base64,' + d.b64_json : d.url;
-    $('imgout').innerHTML = `<img src="${src}"><br><a class="hint" href="${src}" download="freai.png">⬇ unduh</a>`;
+    $('imgout').innerHTML = `<img src="${src}"><br><a class="hint" href="${src}" download="freai.png">⬇ download</a>`;
   }catch(e){ $('imgerr').textContent = e.message; }
   busy(b, false);
 };
@@ -229,7 +229,7 @@ $('vidgo').onclick = async () => {
     const [w, h] = $('vids').value.split('x').map(Number);
     const j = await (await call('/video', {model:model('vid'), prompt:$('vidp').value, width:w, height:h, response_format:'b64_json'}, 'vid')).json();
     const d = (j.data || [])[0] || {}, src = d.b64_json ? 'data:video/mp4;base64,' + d.b64_json : (d.url || j.url);
-    $('vidout').innerHTML = `<video src="${src}" controls autoplay loop></video><br><a class="hint" href="${src}" download="freai.mp4">⬇ unduh</a>`;
+    $('vidout').innerHTML = `<video src="${src}" controls autoplay loop></video><br><a class="hint" href="${src}" download="freai.mp4">⬇ download</a>`;
   }catch(e){ $('viderr').textContent = e.message; }
   busy(b, false);
 };
@@ -240,7 +240,7 @@ $('audgo').onclick = async () => {
   try{
     const body = {model:model('aud'), input:$('audp').value}; if($('audv').value) body.voice = $('audv').value;
     const url = URL.createObjectURL(await (await call('/v1/audio/speech', body, 'aud')).blob());
-    $('audout').innerHTML = `<audio src="${url}" controls autoplay></audio><br><a class="hint" href="${url}" download="freai.wav">⬇ unduh</a>`;
+    $('audout').innerHTML = `<audio src="${url}" controls autoplay></audio><br><a class="hint" href="${url}" download="freai.wav">⬇ download</a>`;
   }catch(e){ $('auderr').textContent = e.message; }
   busy(b, false);
 };
